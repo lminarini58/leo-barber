@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#11110f">
+<title>Leo Barber | Agendamento</title>
+<style>
+:root{--bg:#10100f;--panel:#191916;--gold:#e7c65a;--cream:#f4e8bd;--muted:#b8b4a7;--line:#37352c;--green:#25d366}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#292516 0,#10100f 48%);color:#f8f4e8;font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+.wrap{max-width:900px;margin:auto;padding:26px 18px 60px}
+.top{text-align:center;padding:24px 10px 30px}
+.avatar{display:block;width:96px;height:96px;margin:0 auto;border:2px solid var(--gold);border-radius:50%;object-fit:cover;box-shadow:0 8px 24px #0008;background:#201f19}
+.kicker{color:var(--gold);font-size:11px;letter-spacing:4px;margin:17px 0 8px}
+.top h1{font-family:Georgia,serif;font-size:clamp(36px,8vw,58px);letter-spacing:3px;margin:0}
+.top p{color:var(--muted);margin:12px 0 0}
+.pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.pill{border:1px solid var(--line);border-radius:30px;padding:9px 14px;color:var(--cream);font-size:12px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:linear-gradient(145deg,#201f19,#171714);border:1px solid #39362a;border-radius:18px;padding:22px;box-shadow:0 14px 40px #0005}
+h2{font:bold 21px Georgia,serif;color:var(--cream);margin:0 0 7px}
+.sub{font-size:13px;color:var(--muted);margin:0 0 18px;line-height:1.5}
+.services{display:grid;gap:9px}
+.service{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#141411;color:#f7f0d9;cursor:pointer}
+.service.selected{border-color:var(--gold);background:#332d18;box-shadow:inset 0 0 0 1px #e7c65a55}
+.service b{display:block;font-size:14px}
+.service small{display:block;color:var(--muted);margin-top:4px}
+.price{white-space:nowrap;color:var(--gold);font-weight:bold}
+label{display:block;font-size:12px;color:var(--cream);margin:14px 0 7px}
+input,select{width:100%;padding:13px 14px;border-radius:10px;border:1px solid var(--line);background:#11110f;color:#fff;font-size:15px;outline:none}
+input:focus,select:focus{border-color:var(--gold)}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.slot{padding:11px 5px;border:1px solid var(--line);border-radius:9px;background:#11110f;color:#f8f4e8;cursor:pointer}
+.slot.active{background:var(--gold);color:#17150e;border-color:var(--gold);font-weight:bold}
+.slot:disabled{opacity:.25;cursor:not-allowed}
+.summary{border-top:1px solid var(--line);margin-top:18px;padding-top:15px;display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px}
+.summary strong{color:var(--gold);font-size:18px}
+.cta{display:block;width:100%;margin-top:18px;border:0;border-radius:12px;padding:16px;background:var(--gold);color:#18150b;font-size:14px;font-weight:bold;letter-spacing:.5px;cursor:pointer}
+.cta.secondary{background:#39372d;color:#fff}
+.cta:disabled{opacity:.4;cursor:not-allowed}
+.note{font-size:11px;line-height:1.5;color:#aaa594;margin-top:12px}
+.status-msg{font-size:13px;color:var(--gold);margin-top:12px;font-weight:bold}
+.hours{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.hour{padding:11px;border-radius:10px;background:#12120f;border:1px solid var(--line);font-size:12px}
+.hour b{display:block;color:var(--gold);margin-bottom:4px}
+.blocked-item{display:inline-flex;align-items:center;gap:6px;background:#222019;border:1px solid var(--line);border-radius:20px;padding:4px 10px;margin:4px 4px 0 0;color:#f8f4e8;font-size:12px}
+.blocked-item button{background:none;border:0;color:#e7c65a;cursor:pointer;font-weight:bold;padding:0 2px}
+.booking-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#12120f;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:12px}
+.booking-row button{background:#39372d;color:#fff;border:0;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:11px}
+.admin-toggle{background:none;border:1px solid var(--line);color:var(--muted);font-size:11px;padding:7px 14px;border-radius:20px;cursor:pointer;margin-top:8px}
+.admin-toggle:hover{border-color:var(--gold);color:var(--gold)}
+.is-hidden{display:none}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-height:2}
+footer a{color:var(--gold);text-decoration:none;margin:0 8px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.wrap{padding:12px 13px 40px}.card{padding:18px}.top{padding-top:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <img class="avatar" src="perfil adrian.jpg" alt="Leo Barber" onerror="this.style.display='none'">
+  <div class="kicker">BARBEARIA • AGENDAMENTO ONLINE</div>
+  <h1>LEO BARBER</h1>
+  <p>Seu estilo, no horário certo.</p>
+  <div class="pills">
+    <span class="pill" id="pillDays">TER–SÁB • 09:00 ÀS 20:00</span>
+    <span class="pill" id="pillLunch">ALMOÇO • 13:00 ÀS 14:00</span>
+  </div>
+</header>
+
+<div class="layout">
+<section class="card">
+  <h2>Escolha seu serviço</h2>
+  <p class="sub">Selecione o atendimento desejado.</p>
+  <div class="services" id="services"></div>
+  <div class="hours">
+    <div class="hour"><b>Funcionamento</b><span id="infoDays">Ter, Qua, Qui, Sex, Sáb</span></div>
+    <div class="hour"><b>Intervalo</b><span id="infoLunch">13:00 às 14:00</span></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Agende seu horário</h2>
+  <p class="sub">Preencha seus dados e escolha uma data disponível.</p>
+  <label for="name">Seu nome</label>
+  <input id="name" placeholder="Como podemos te chamar?" autocomplete="name">
+  <label for="phone">Seu WhatsApp</label>
+  <input id="phone" placeholder="(DDD) 99999-9999" inputmode="tel">
+  <label for="date">Data do atendimento</label>
+  <input id="date" type="date">
+  <label>Horários disponíveis</label>
+  <div class="slots" id="slots"></div>
+  <div class="summary">
+    <span id="summaryText">Selecione um serviço e horário</span>
+    <strong id="total">R$ 0,00</strong>
+  </div>
+  <button class="cta" id="book" type="button" disabled>CONTINUAR PELO WHATSAPP</button>
+  <p class="note">Ao continuar, o WhatsApp será aberto com os dados do seu pedido para confirmar o agendamento com Leo Barber.</p>
+</section>
+</div>
+
+<section class="card is-hidden" id="adminCard" style="margin-top:18px">
+  <h2>Área do barbeiro</h2>
+  <p class="sub">Ajuste os dias, horários, datas bloqueadas e agendamentos.</p>
+
+  <div id="adminLogin">
+    <label for="adminPass">Senha administrativa</label>
+    <input id="adminPass" type="password" placeholder="Digite sua senha">
+    <button class="cta" id="adminEnter" type="button">ENTRAR NO PAINEL</button>
+    <button class="cta secondary" id="adminCloseLogin" type="button">FECHAR</button>
+    <div class="status-msg" id="adminFeedback"></div>
+  </div>
+
+  <div id="adminPanel" class="is-hidden">
+    <label>Dias de atendimento</label>
+    <div id="dayChecks" class="hours"></div>
+    <div class="hours">
+      <div><label for="openTime">Abertura</label><input id="openTime" type="time" value="09:00"></div>
+      <div><label for="closeTime">Fechamento</label><input id="closeTime" type="time" value="20:00"></div>
+      <div><label for="lunchStart">Início do almoço</label><input id="lunchStart" type="time" value="13:00"></div>
+      <div><label for="lunchEnd">Fim do almoço</label><input id="lunchEnd" type="time" value="14:00"></div>
+    </div>
+    <label for="adminDate">Bloquear uma data inteira</label>
+    <input id="adminDate" type="date">
+    <button class="cta" id="blockDate" type="button">BLOQUEAR DATA</button>
+    <div id="blockedDates" class="note"></div>
+
+    <label style="margin-top:18px">Agendamentos registrados na data selecionada</label>
+    <div id="adminBookings" class="note">Selecione uma data para ver os agendamentos.</div>
+
+    <button class="cta" id="saveSettings" type="button">SALVAR CONFIGURAÇÕES</button>
+    <button class="cta secondary" id="adminExit" type="button">SAIR E ESCONDER PAINEL</button>
+    <div class="status-msg" id="panelFeedback"></div>
+  </div>
+</section>
+
+<footer>
+  <div>LEO BARBER • CUIDADO EM CADA DETALHE</div>
+  <a href="https://www.instagram.com/leobarberzzzz/" target="_blank" rel="noopener">Instagram @leobarberzzzz</a>
+  <a href="https://wa.me/5521964956511" target="_blank" rel="noopener">WhatsApp</a>
+  <p id="footerHours">Ter, Qua, Qui, Sex, Sáb • 09:00–13:00 e 14:00–20:00</p>
+  <button type="button" class="admin-toggle" id="openAdminBtn">Área do barbeiro</button>
+</footer>
+</div>
+
+<script>
+(function(){
+  var SUPABASE_URL = "https://nkpaojrvwfmfffgwpmbl.supabase.co";
+  var SUPABASE_ANON_KEY = "sb_publishable_wkDOZCtgzNlWru7AzTBsKg_MZ24qdrH";
+  var ADMIN_PASS = "7020";
+  var DEFAULT_SETTINGS = {days:[2,3,4,5,6],open:"09:00",close:"20:00",lunchStart:"13:00",lunchEnd:"14:00",blocked:[]};
+
+  function $(id){ return document.getElementById(id); }
+
+  function hasSupabase(){
+    return SUPABASE_URL && SUPABASE_URL.indexOf("SUA_") !== 0 && SUPABASE_ANON_KEY && SUPABASE_ANON_KEY.indexOf("SUA_") !== 0;
+  }
+
+  function sbHeaders(){
+    return {
+      "apikey": SUPABASE_ANON_KEY,
+      "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+      "Content-Type": "application/json",
+      "Prefer": "return=representation"
+    };
+  }
+
+  function cloneSettings(obj){
+    var daysCopy = [];
+    var blockedCopy = [];
+    if(obj && obj.days){
+      for(var i = 0; i < obj.days.length; i++) daysCopy.push(parseInt(obj.days[i], 10));
+    }
+    if(obj && obj.blocked){
+      for(var j = 0; j < obj.blocked.length; j++) blockedCopy.push(String(obj.blocked[j]));
+    }
+    return {
+      days: daysCopy,
+      open: (obj && obj.open) ? obj.open : "09:00",
+      close: (obj && obj.close) ? obj.close : "20:00",
+      lunchStart: (obj && obj.lunchStart) ? obj.lunchStart : "13:00",
+      lunchEnd: (obj && obj.lunchEnd) ? obj.lunchEnd : "14:00",
+      blocked: blockedCopy
+    };
+  }
+
+  var settings = cloneSettings(DEFAULT_SETTINGS);
+  var dayBookings = [];
+
+  function loadLocalSettings(){
+    try{
+      var raw = window.localStorage.getItem("leoBarberSettings");
+      if(!raw) return cloneSettings(DEFAULT_SETTINGS);
+      return cloneSettings(JSON.parse(raw));
+    }catch(e){
+      return cloneSettings(DEFAULT_SETTINGS);
+    }
+  }
+
+  function saveLocalSettings(data){
+    try{
+      window.localStorage.setItem("leoBarberSettings", JSON.stringify(data));
+      return true;
+    }catch(e){
+      return false;
+    }
+  }
+
+  function fetchRemoteConfig(cb){
+    if(!hasSupabase()){
+      settings = loadLocalSettings();
+      if(cb) cb();
+      return;
+    }
+    fetch(SUPABASE_URL + "/rest/v1/config_barbearia?id=eq.1&select=*", {
+      headers: sbHeaders()
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(rows){
+      if(rows && rows.length){
+        var row = rows[0];
+        settings = cloneSettings({
+          days: row.days,
+          open: row.open_time,
+          close: row.close_time,
+          lunchStart: row.lunch_start,
+          lunchEnd: row.lunch_end,
+          blocked: row.blocked
+        });
+        saveLocalSettings(settings);
+      } else {
+        settings = loadLocalSettings();
+      }
+      if(cb) cb();
+    })
+    .catch(function(){
+      settings = loadLocalSettings();
+      if(cb) cb();
+    });
+  }
+
+  function pushRemoteConfig(data, cb){
+    saveLocalSettings(data);
+    if(!hasSupabase()){
+      if(cb) cb(true);
+      return;
+    }
+    fetch(SUPABASE_URL + "/rest/v1/config_barbearia?id=eq.1", {
+      method: "PATCH",
+      headers: sbHeaders(),
+      body: JSON.stringify({
+        days: data.days,
+        open_time: data.open,
+        close_time: data.close,
+        lunch_start: data.lunchStart,
+        lunch_end: data.lunchEnd,
+        blocked: data.blocked
+      })
+    })
+    .then(function(r){ if(cb) cb(r.ok); })
+    .catch(function(){ if(cb) cb(false); });
+  }
+
+  function fetchBookingsForDate(dateStr, cb){
+    if(!dateStr){
+      dayBookings = [];
+      if(cb) cb();
+      return;
+    }
+    if(!hasSupabase()){
+      try{
+        var all = JSON.parse(window.localStorage.getItem("leoBarberBookings") || "[]");
+        dayBookings = all.filter(function(item){ return item.data_agendamento === dateStr; });
+      }catch(e){
+        dayBookings = [];
+      }
+      if(cb) cb();
+      return;
+    }
+    fetch(SUPABASE_URL + "/rest/v1/agendamentos?data_agendamento=eq." + encodeURIComponent(dateStr) + "&select=*", {
+      headers: sbHeaders()
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(rows){
+      dayBookings = Object.prototype.toString.call(rows) === "[object Array]" ? rows : [];
+      if(cb) cb();
+    })
+    .catch(function(){
+      dayBookings = [];
+      if(cb) cb();
+    });
+  }
+
+  function createBooking(record, cb){
+    if(!hasSupabase()){
+      try{
+        var all = JSON.parse(window.localStorage.getItem("leoBarberBookings") || "[]");
+        record.id = Date.now();
+        all.push(record);
+        window.localStorage.setItem("leoBarberBookings", JSON.stringify(all));
+        if(cb) cb(true);
+        return;
+      }catch(e){
+        if(cb) cb(false);
+        return;
+      }
+    }
+    fetch(SUPABASE_URL + "/rest/v1/agendamentos", {
+      method: "POST",
+      headers: sbHeaders(),
+      body: JSON.stringify(record)
+    })
+    .then(function(r){ if(cb) cb(r.ok); })
+    .catch(function(){ if(cb) cb(false); });
+  }
+
+  function deleteBooking(id, cb){
+    if(!hasSupabase()){
+      try{
+        var all = JSON.parse(window.localStorage.getItem("leoBarberBookings") || "[]");
+        var filtered = all.filter(function(item){ return item.id !== id; });
+        window.localStorage.setItem("leoBarberBookings", JSON.stringify(filtered));
+        if(cb) cb(true);
+        return;
+      }catch(e){
+        if(cb) cb(false);
+        return;
+      }
+    }
+    fetch(SUPABASE_URL + "/rest/v1/agendamentos?id=eq." + encodeURIComponent(id), {
+      method: "DELETE",
+      headers: sbHeaders()
+    })
+    .then(function(r){ if(cb) cb(r.ok); })
+    .catch(function(){ if(cb) cb(false); });
+  }
+
+  var services = [
+    ["Cavanha",10,30],["Sobrancelha",10,30],["Pezinho",10,30],
+    ["Pé + Cavanha/Sobrancelha",15,30],["Pintar cavanha",10,30],["Barba",15,30],
+    ["Corte",30,60],["Corte + Sobrancelha",35,60],["Corte + Cavanha",35,60],
+    ["Corte completo",40,60],["Pretin + Corte",40,60]
+  ];
+  var chosen = -1, chosenSlot = "";
+
+  function money(n){
+    return "R$ " + Number(n).toFixed(2).replace(".", ",");
+  }
+
+  function pad2(num){
+    return num < 10 ? "0" + num : String(num);
+  }
+
+  function toMinutes(hhmm){
+    if(!hhmm || hhmm.indexOf(":") === -1) return null;
+    var parts = hhmm.split(":");
+    var h = parseInt(parts[0], 10);
+    var m = parseInt(parts[1], 10);
+    if(isNaN(h) || isNaN(m)) return null;
+    return h * 60 + m;
+  }
+
+  function fromMinutes(mins){
+    return pad2(Math.floor(mins / 60)) + ":" + pad2(mins % 60);
+  }
+
+  function isSlotBooked(slotStartMin, duration){
+    var slotEndMin = slotStartMin + duration;
+    for(var i = 0; i < dayBookings.length; i++){
+      var b = dayBookings[i];
+      var bStart = toMinutes(b.hora_inicio);
+      var bDur = parseInt(b.duracao_min, 10) || 30;
+      if(bStart !== null){
+        var bEnd = bStart + bDur;
+        if(slotStartMin < bEnd && slotEndMin > bStart){
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function getAvailableTimes(){
+    var start = toMinutes(settings.open);
+    var end = toMinutes(settings.close);
+    if(start === null) start = 540;
+    if(end === null) end = 1200;
+    var lStart = toMinutes(settings.lunchStart);
+    var lEnd = toMinutes(settings.lunchEnd);
+    var duration = chosen >= 0 ? services[chosen][2] : 30;
+    var list = [];
+    for(var t = start; t + duration <= end; t += 30){
+      var slotEnd = t + duration;
+      var overlapsLunch = lStart !== null && lEnd !== null && t < lEnd && slotEnd > lStart;
+      if(!overlapsLunch && !isSlotBooked(t, duration)){
+        list.push(fromMinutes(t));
+      }
+    }
+    return list;
+  }
+
+  function syncLabels(){
+    var dayNames = {0:"Dom",1:"Seg",2:"Ter",3:"Qua",4:"Qui",5:"Sex",6:"Sáb"};
+    var activeDays = [];
+    for(var i = 0; i < settings.days.length; i++){
+      if(dayNames[settings.days[i]]) activeDays.push(dayNames[settings.days[i]]);
+    }
+    var daysText = activeDays.length ? activeDays.join(", ") : "Fechado";
+    $("pillDays").textContent = daysText.toUpperCase() + " • " + settings.open + " ÀS " + settings.close;
+    $("pillLunch").textContent = "ALMOÇO • " + settings.lunchStart + " ÀS " + settings.lunchEnd;
+    $("infoDays").textContent = daysText;
+    $("infoLunch").textContent = settings.lunchStart + " às " + settings.lunchEnd;
+    $("footerHours").textContent = daysText + " • " + settings.open + "–" + settings.lunchStart + " e " + settings.lunchEnd + "–" + settings.close;
+  }
+
+  function renderServices(){
+    var container = $("services");
+    container.innerHTML = "";
+    for(var i = 0; i < services.length; i++){
+      (function(idx){
+        var s = services[idx];
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "service" + (chosen === idx ? " selected" : "");
+
+        var left = document.createElement("span");
+        var title = document.createElement("b");
+        title.textContent = s[0];
+        var small = document.createElement("small");
+        small.textContent = s[2] === 60 ? "1 hora" : "30 minutos";
+        left.appendChild(title);
+        left.appendChild(small);
+
+        var price = document.createElement("span");
+        price.className = "price";
+        price.textContent = money(s[1]);
+
+        btn.appendChild(left);
+        btn.appendChild(price);
+        btn.addEventListener("click", function(){
+          chosen = idx;
+          chosenSlot = "";
+          renderServices();
+          renderSlots();
+          update();
+        });
+        container.appendChild(btn);
+      })(i);
+    }
+  }
+
+  function dateAllowed(v){
+    if(!v) return false;
+    var d = new Date(v + "T12:00:00").getDay();
+    return settings.days.indexOf(d) !== -1 && settings.blocked.indexOf(v) === -1;
+  }
+
+  function renderSlots(){
+    var date = $("date").value;
+    var times = getAvailableTimes();
+    var allowed = dateAllowed(date);
+    var container = $("slots");
+    container.innerHTML = "";
+    for(var i = 0; i < times.length; i++){
+      (function(t){
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "slot" + (chosenSlot === t ? " active" : "");
+        btn.textContent = t;
+        btn.disabled = !allowed;
+        btn.addEventListener("click", function(){
+          if(btn.disabled) return;
+          chosenSlot = t;
+          renderSlots();
+          update();
+        });
+        container.appendChild(btn);
+      })(times[i]);
+    }
+  }
+
+  function update(){
+    var s = services[chosen];
+    var nameVal = ($("name").value || "").replace(/^\s+|\s+$/g, "");
+    var valid = chosen >= 0 && chosenSlot && dateAllowed($("date").value) && nameVal.length > 0;
+    $("total").textContent = chosen >= 0 ? money(s[1]) : money(0);
+    if(chosen >= 0){
+      var dur = s[2] === 60 ? "1h" : "30min";
+      $("summaryText").textContent = s[0] + " • " + dur + (chosenSlot ? " • " + chosenSlot : "");
+    } else {
+      $("summaryText").textContent = "Selecione um serviço e horário";
+    }
+    $("book").disabled = !valid;
+  }
+
+  var todayLocal = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  $("date").min = todayLocal;
+  $("date").addEventListener("change", function(){
+    chosenSlot = "";
+    fetchBookingsForDate($("date").value, function(){
+      renderSlots();
+      update();
+      drawBookingsList();
+    });
+  });
+  $("name").addEventListener("input", update);
+  $("phone").addEventListener("input", update);
+
+  $("book").addEventListener("click", function(){
+    if($("book").disabled) return;
+    var s = services[chosen];
+    var rawDate = $("date").value;
+    var dateParts = rawDate.split("-");
+    var dateFormatted = dateParts[2] + "/" + dateParts[1] + "/" + dateParts[0];
+    var nameVal = ($("name").value || "").replace(/^\s+|\s+$/g, "");
+    var phoneVal = ($("phone").value || "").replace(/^\s+|\s+$/g, "");
+    var durText = s[2] === 60 ? "1 hora" : "30 minutos";
+
+    var record = {
+      cliente_nome: nameVal,
+      cliente_whatsapp: phoneVal,
+      servico: s[0],
+      duracao_min: s[2],
+      data_agendamento: rawDate,
+      hora_inicio: chosenSlot
+    };
+
+    createBooking(record, function(){
+      fetchBookingsForDate(rawDate, function(){
+        chosenSlot = "";
+        renderSlots();
+        update();
+        drawBookingsList();
+      });
+    });
+
+    var msg = "Olá, Leo! Gostaria de solicitar um agendamento.%0A%0A*Nome:* " + encodeURIComponent(nameVal) +
+              "%0A*WhatsApp:* " + encodeURIComponent(phoneVal) +
+              "%0A*Serviço:* " + encodeURIComponent(s[0]) +
+              "%0A*Valor:* " + encodeURIComponent(money(s[1])) +
+              "%0A*Duração:* " + encodeURIComponent(durText) +
+              "%0A*Data:* " + dateFormatted +
+              "%0A*Horário desejado:* " + chosenSlot +
+              "%0A%0APode confirmar a disponibilidade?";
+    window.open("https://wa.me/5521964956511?text=" + msg, "_blank");
+  });
+
+  var weekdays = [["Domingo",0],["Segunda",1],["Terça",2],["Quarta",3],["Quinta",4],["Sexta",5],["Sábado",6]];
+
+  function drawBookingsList(){
+    var box = $("adminBookings");
+    box.innerHTML = "";
+    var activeDate = $("date").value || $("adminDate").value;
+    if(!activeDate){
+      box.textContent = "Escolha uma data no agendamento ou no bloqueio para ver reservas.";
+      return;
+    }
+    if(!dayBookings.length){
+      box.textContent = "Nenhum horário reservado nessa data.";
+      return;
+    }
+    for(var i = 0; i < dayBookings.length; i++){
+      (function(bk){
+        var row = document.createElement("div");
+        row.className = "booking-row";
+        var info = document.createElement("span");
+        info.textContent = bk.hora_inicio + " (" + bk.duracao_min + " min) • " + bk.servico + " — " + bk.cliente_nome;
+        var delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.textContent = "Liberar horário";
+        delBtn.addEventListener("click", function(){
+          deleteBooking(bk.id, function(){
+            fetchBookingsForDate(activeDate, function(){
+              renderSlots();
+              update();
+              drawBookingsList();
+            });
+          });
+        });
+        row.appendChild(info);
+        row.appendChild(delBtn);
+        box.appendChild(row);
+      })(dayBookings[i]);
+    }
+  }
+
+  function drawAdmin(){
+    var checksBox = $("dayChecks");
+    checksBox.innerHTML = "";
+    for(var i = 0; i < weekdays.length; i++){
+      var name = weekdays[i][0];
+      var n = weekdays[i][1];
+      var lbl = document.createElement("label");
+      lbl.style.display = "flex";
+      lbl.style.alignItems = "center";
+      lbl.style.gap = "8px";
+      lbl.style.margin = "5px 0";
+
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.className = "dayCheck";
+      cb.value = String(n);
+      cb.checked = settings.days.indexOf(n) !== -1;
+      cb.style.width = "auto";
+
+      lbl.appendChild(cb);
+      lbl.appendChild(document.createTextNode(" " + name));
+      checksBox.appendChild(lbl);
+    }
+
+    $("openTime").value = settings.open;
+    $("closeTime").value = settings.close;
+    $("lunchStart").value = settings.lunchStart;
+    $("lunchEnd").value = settings.lunchEnd;
+
+    var container = $("blockedDates");
+    container.innerHTML = "";
+    if(settings.blocked.length){
+      container.appendChild(document.createTextNode("Datas bloqueadas: "));
+      for(var j = 0; j < settings.blocked.length; j++){
+        (function(d){
+          var parts = d.split("-");
+          var labelStr = parts[2] + "/" + parts[1] + "/" + parts[0] + " ";
+          var pill = document.createElement("span");
+          pill.className = "blocked-item";
+          pill.appendChild(document.createTextNode(labelStr));
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = "×";
+          btn.addEventListener("click", function(){
+            settings.blocked = settings.blocked.filter(function(item){ return item !== d; });
+            pushRemoteConfig(settings, function(){
+              drawAdmin();
+              renderSlots();
+              update();
+            });
+          });
+          pill.appendChild(btn);
+          container.appendChild(pill);
+        })(settings.blocked[j]);
+      }
+    } else {
+      container.textContent = "Nenhuma data bloqueada.";
+    }
+
+    drawBookingsList();
+  }
+
+  function closeAllAdmin(){
+    $("adminPass").value = "";
+    $("adminFeedback").textContent = "";
+    $("panelFeedback").textContent = "";
+    $("adminPanel").classList.add("is-hidden");
+    $("adminLogin").classList.remove("is-hidden");
+    $("adminCard").classList.add("is-hidden");
+  }
+
+  $("openAdminBtn").addEventListener("click", function(){
+    $("adminCard").classList.remove("is-hidden");
+    if($("adminCard").scrollIntoView) $("adminCard").scrollIntoView({behavior:"smooth"});
+    if($("adminPass").focus) $("adminPass").focus();
+  });
+
+  $("adminCloseLogin").addEventListener("click", closeAllAdmin);
+
+  $("adminEnter").addEventListener("click", function(){
+    var typed = ($("adminPass").value || "").replace(/^\s+|\s+$/g, "");
+    if(typed === ADMIN_PASS){
+      $("adminFeedback").textContent = "";
+      $("adminLogin").classList.add("is-hidden");
+      $("adminPanel").classList.remove("is-hidden");
+      drawAdmin();
+    } else {
+      $("adminFeedback").textContent = "Senha incorreta.";
+    }
+  });
+
+  $("adminPass").addEventListener("keydown", function(e){
+    if(e.key === "Enter" || e.keyCode === 13) $("adminEnter").click();
+  });
+
+  $("adminExit").addEventListener("click", closeAllAdmin);
+
+  $("blockDate").addEventListener("click", function(){
+    var d = $("adminDate").value;
+    if(d && settings.blocked.indexOf(d) === -1){
+      settings.blocked.push(d);
+      pushRemoteConfig(settings, function(ok){
+        $("adminDate").value = "";
+        drawAdmin();
+        renderSlots();
+        update();
+        $("panelFeedback").textContent = ok ? "Data bloqueada no banco." : "Data bloqueada localmente.";
+      });
+    }
+  });
+
+  $("saveSettings").addEventListener("click", function(){
+    var checkedBoxes = document.querySelectorAll(".dayCheck:checked");
+    var nextDays = [];
+    for(var i = 0; i < checkedBoxes.length; i++){
+      nextDays.push(parseInt(checkedBoxes[i].value, 10));
+    }
+    settings.days = nextDays;
+    settings.open = $("openTime").value || "09:00";
+    settings.close = $("closeTime").value || "20:00";
+    settings.lunchStart = $("lunchStart").value || "13:00";
+    settings.lunchEnd = $("lunchEnd").value || "14:00";
+    pushRemoteConfig(settings, function(ok){
+      syncLabels();
+      renderSlots();
+      update();
+      $("panelFeedback").textContent = ok
+        ? "Configurações salvas no banco de dados."
+        : "Configurações salvas localmente.";
+    });
+  });
+
+  fetchRemoteConfig(function(){
+    syncLabels();
+    renderServices();
+    renderSlots();
+    update();
+  });
+})();
+</script>
+</body>
+</html>
