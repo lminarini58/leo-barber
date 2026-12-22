@@ -1,189 +1,173 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Leo Barber | Agendamento</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root {
-      --bg: #10100f;
-      --card: #181816;
-      --card-2: #20201d;
-      --border: #2c2c27;
-      --gold: #e7c65a;
-      --gold-hover: #f3d673;
-      --text: #f5f5f2;
-      --muted: #a3a39b;
-      --danger: #e05a5a;
-      --danger-bg: rgba(224, 90, 90, 0.12);
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#11110f">
+<link rel="icon" type="image/png" href="favicon.png">
+<title>Leo Barber | Agendamento</title>
+<style>
+:root{--bg:#10100f;--panel:#191916;--gold:#e7c65a;--cream:#f4e8bd;--muted:#b8b4a7;--line:#37352c;--green:#25d366;--danger:#e05a5a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#292516 0,#10100f 48%);color:#f8f4e8;font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+.wrap{max-width:900px;margin:auto;padding:26px 18px 60px}
+.top{text-align:center;padding:24px 10px 24px}
+.avatar{display:block;width:96px;height:96px;margin:0 auto;border:2px solid var(--gold);border-radius:50%;object-fit:cover;box-shadow:0 8px 24px #0008;background:#201f19}
+.kicker{color:var(--gold);font-size:11px;letter-spacing:4px;margin:17px 0 8px}
+.top h1{font-family:Georgia,serif;font-size:clamp(36px,8vw,58px);letter-spacing:3px;margin:0}
+.top p{color:var(--muted);margin:12px 0 0}
+.pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.pill{border:1px solid var(--line);border-radius:30px;padding:9px 14px;color:var(--cream);font-size:12px}
+.mode-switch{display:flex;gap:10px;justify-content:center;margin:0 0 18px;flex-wrap:wrap}
+.mode-btn{border:1px solid var(--line);background:#171714;color:var(--cream);padding:10px 18px;border-radius:30px;font-size:13px;font-weight:bold;cursor:pointer}
+.mode-btn.active{background:var(--gold);color:#17150e;border-color:var(--gold)}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:linear-gradient(145deg,#201f19,#171714);border:1px solid #39362a;border-radius:18px;padding:22px;box-shadow:0 14px 40px #0005}
+h2{font:bold 21px Georgia,serif;color:var(--cream);margin:0 0 7px}
+.sub{font-size:13px;color:var(--muted);margin:0 0 18px;line-height:1.5}
+.services{display:grid;gap:9px}
+.service{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#141411;color:#f7f0d9;cursor:pointer}
+.service.selected{border-color:var(--gold);background:#332d18;box-shadow:inset 0 0 0 1px #e7c65a55}
+.service b{display:block;font-size:14px}
+.service small{display:block;color:var(--muted);margin-top:4px}
+.price{white-space:nowrap;color:var(--gold);font-weight:bold}
+label{display:block;font-size:12px;color:var(--cream);margin:14px 0 7px}
+input,select{width:100%;padding:13px 14px;border-radius:10px;border:1px solid var(--line);background:#11110f;color:#fff;font-size:15px;outline:none}
+input:focus,select:focus{border-color:var(--gold)}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.slot{padding:11px 5px;border:1px solid var(--line);border-radius:9px;background:#11110f;color:#f8f4e8;cursor:pointer}
+.slot.active{background:var(--gold);color:#17150e;border-color:var(--gold);font-weight:bold}
+.slot:disabled{opacity:.25;cursor:not-allowed}
+.summary{border-top:1px solid var(--line);margin-top:18px;padding-top:15px;display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px}
+.summary strong{color:var(--gold);font-size:18px}
+.cta{display:block;width:100%;margin-top:18px;border:0;border-radius:12px;padding:16px;background:var(--gold);color:#18150b;font-size:14px;font-weight:bold;letter-spacing:.5px;cursor:pointer}
+.cta.secondary{background:#39372d;color:#fff}
+.cta.danger{background:var(--danger);color:#fff}
+.cta:disabled{opacity:.4;cursor:not-allowed}
+.note{font-size:11px;line-height:1.5;color:#aaa594;margin-top:12px}
+.status-msg{font-size:13px;color:var(--gold);margin-top:12px;font-weight:bold}
+.hours{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.hour{padding:11px;border-radius:10px;background:#12120f;border:1px solid var(--line);font-size:12px}
+.hour b{display:block;color:var(--gold);margin-bottom:4px}
+.blocked-item{display:inline-flex;align-items:center;gap:6px;background:#222019;border:1px solid var(--line);border-radius:20px;padding:4px 10px;margin:4px 4px 0 0;color:#f8f4e8;font-size:12px}
+.blocked-item button{background:none;border:0;color:#e7c65a;cursor:pointer;font-weight:bold;padding:0 2px}
+.booking-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#12120f;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;font-size:13px}
+.booking-row button{background:var(--danger);color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:12px;font-weight:bold;white-space:nowrap}
+.admin-toggle{background:none;border:1px solid var(--line);color:var(--muted);font-size:11px;padding:7px 14px;border-radius:20px;cursor:pointer;margin-top:8px}
+.admin-toggle:hover{border-color:var(--gold);color:var(--gold)}
+.is-hidden{display:none}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;line-height:2}
+footer a{color:var(--gold);text-decoration:none;margin:0 8px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.wrap{padding:12px 13px 40px}.card{padding:18px}.top{padding-top:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <img class="avatar" src="perfil adrian.jpg" alt="Leo Barber" onerror="this.style.display='none'">
+  <div class="kicker">BARBEARIA • AGENDAMENTO ONLINE</div>
+  <h1>LEO BARBER</h1>
+  <p>Seu estilo, no horário certo.</p>
+  <div class="pills">
+    <span class="pill" id="pillDays">TER–SÁB • 09:00 ÀS 20:00</span>
+    <span class="pill" id="pillLunch">ALMOÇO • 13:00 ÀS 14:00</span>
+  </div>
+</header>
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
+<div class="mode-switch">
+  <button type="button" class="mode-btn active" id="btnModeSchedule">Agendar horário</button>
+  <button type="button" class="mode-btn" id="btnModeCancel">Cancelar horário</button>
+</div>
 
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 20px 14px 48px;
-    }
+<div class="layout" id="scheduleLayout">
+<section class="card">
+  <h2>Escolha seu serviço</h2>
+  <p class="sub">Selecione o atendimento ou plano desejado.</p>
+  <div class="services" id="services"></div>
+  <div class="hours">
+    <div class="hour"><b>Funcionamento</b><span id="infoDays">Ter, Qua, Qui, Sex, Sáb</span></div>
+    <div class="hour"><b>Intervalo</b><span id="infoLunch">13:00 às 14:00</span></div>
+  </div>
+</section>
 
-    .container {
-      width: 100%;
-      max-width: 480px;
-    }
+<section class="card">
+  <h2>Agende seu horário</h2>
+  <p class="sub">Preencha seus dados e escolha uma data disponível.</p>
+  <label for="name">Seu nome</label>
+  <input id="name" placeholder="Como podemos te chamar?" autocomplete="name">
+  <label for="phone">Seu WhatsApp</label>
+  <input id="phone" placeholder="(DDD) 99999-9999" inputmode="tel">
+  <label for="date">Data do atendimento</label>
+  <input id="date" type="date">
+  <label>Horários disponíveis</label>
+  <div class="slots" id="slots"></div>
+  <div class="summary">
+    <span id="summaryText">Selecione um serviço e horário</span>
+    <strong id="total">R$ 0,00</strong>
+  </div>
+  <button class="cta" id="book" type="button" disabled>CONTINUAR PELO WHATSAPP</button>
+  <p class="note">Ao continuar, o WhatsApp será aberto com os dados do seu pedido para confirmar o agendamento com Leo Barber.</p>
+</section>
+</div>
 
-    header {
-      text-align: center;
-      margin-bottom: 22px;
-    }
+<section class="card is-hidden" id="cancelCard">
+  <h2>Cancelar meu horário</h2>
+  <p class="sub">Informe o WhatsApp usado no agendamento para localizar, liberar a vaga e notificar o Leo Barber.</p>
+  <label for="cancelPhone">Seu WhatsApp</label>
+  <input id="cancelPhone" placeholder="(DDD) 99999-9999" inputmode="tel">
+  <button class="cta" id="searchCancelBtn" type="button">BUSCAR MEUS AGENDAMENTOS</button>
+  <div id="cancelResults" class="note"></div>
+  <div class="status-msg" id="cancelFeedback"></div>
+</section>
 
-    .avatar {
-      width: 88px;
-      height: 88px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid var(--gold);
-      margin-bottom: 10px;
-      background: var(--card-2);
-    }
+<section class="card is-hidden" id="adminCard" style="margin-top:18px">
+  <h2>Área do barbeiro</h2>
+  <p class="sub">Ajuste os dias, horários, datas bloqueadas e agendamentos.</p>
 
-    h1 {
-      font-size: 1.55rem;
-      letter-spacing: 2px;
-      color: var(--gold);
-      font-weight: 800;
-    }
+  <div id="adminLogin">
+    <label for="adminPass">Senha administrativa</label>
+    <input id="adminPass" type="password" placeholder="Digite sua senha">
+    <button class="cta" id="adminEnter" type="button">ENTRAR NO PAINEL</button>
+    <button class="cta secondary" id="adminCloseLogin" type="button">FECHAR</button>
+    <div class="status-msg" id="adminFeedback"></div>
+  </div>
 
-    .subtitle {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
+  <div id="adminPanel" class="is-hidden">
+    <label>Dias de atendimento</label>
+    <div id="dayChecks" class="hours"></div>
+    <div class="hours">
+      <div><label for="openTime">Abertura</label><input id="openTime" type="time" value="09:00"></div>
+      <div><label for="closeTime">Fechamento</label><input id="closeTime" type="time" value="20:00"></div>
+      <div><label for="lunchStart">Início do almoço</label><input id="lunchStart" type="time" value="13:00"></div>
+      <div><label for="lunchEnd">Fim do almoço</label><input id="lunchEnd" type="time" value="14:00"></div>
+    </div>
+    <label for="adminDate">Bloquear uma data inteira</label>
+    <input id="adminDate" type="date">
+    <button class="cta" id="blockDate" type="button">BLOQUEAR DATA</button>
+    <div id="blockedDates" class="note"></div>
 
-    /* Abas principais */
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: var(--card);
-      padding: 6px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-bottom: 18px;
-    }
+    <label style="margin-top:18px">Agendamentos registrados na data selecionada</label>
+    <div id="adminBookings" class="note">Selecione uma data para ver os agendamentos.</div>
 
-    .tab-btn {
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      padding: 11px 10px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
+    <button class="cta" id="saveSettings" type="button">SALVAR CONFIGURAÇÕES</button>
+    <button class="cta secondary" id="adminExit" type="button">SAIR E ESCONDER PAINEL</button>
+    <div class="status-msg" id="panelFeedback"></div>
+  </div>
+</section>
 
-    .tab-btn.active {
-      background: var(--gold);
-      color: #10100f;
-    }
+<footer>
+  <div>LEO BARBER • CUIDADO EM CADA DETALHE</div>
+  <a href="https://www.instagram.com/leobarberzzzz/" target="_blank" rel="noopener">Instagram @leobarberzzzz</a>
+  <a href="https://wa.me/5521964956511" target="_blank" rel="noopener">WhatsApp</a>
+  <p id="footerHours">Ter, Qua, Qui, Sex, Sáb • 09:00–13:00 e 14:00–20:00</p>
+  <button type="button" class="admin-toggle" id="openAdminBtn">Área do barbeiro</button>
+</footer>
+</div>
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-
-    .section-title {
-      font-size: 0.92rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: var(--gold);
-      margin-bottom: 12px;
-      font-weight: 700;
-    }
-
-    label {
-      display: block;
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-      margin-top: 12px;
-    }
-
-    label:first-of-type {
-      margin-top: 0;
-    }
-
-    input, select {
-      width: 100%;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      outline: none;
-    }
-
-    input:focus, select:focus {
-      border-color: var(--gold);
-    }
-
-    .services-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .service-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
-    }
-
-    .service-item.selected {
-      border-color: var(--gold);
-      background: rgba(231, 198, 90, 0.1);
-    }
-
-    .service-name {
-      font-weight: 600;
-      font-size: 0.95rem;
-    }
-
-    .service-meta {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .service-price {
-      font-weight: 700;
-      color: var(--gold);
-      font-size: 0.95rem;
-    }
-
-    .slots-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-top: 8px;
-    
+<script>
+(function(){
+  var SUPABASE_URL = "https://nkpaojrvwfmfffgwpmbl.supabase.co";
+  var SUPABASE_ANON_KEY = "sb_publishable_wkDOZCtgzNlWru7AzTBsKg_MZ24qdrH";
+  var ADMIN_PASS = "7020";
+  var WHATSAPP_PHONE = "5521964956511";
+  var DEFAULT_SETTINGS = {days:[2,3,4,5,6],open:"09:00",close:"20:00",lunchStart:"1
